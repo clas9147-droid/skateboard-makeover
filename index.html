@@ -92,10 +92,37 @@ header{flex-wrap:wrap}
 #tools.many{display:grid;grid-template-columns:repeat(8,minmax(0,48px));justify-content:center}#tools.many button{width:100%}
 @media(min-width:290px) and (max-width:340px) and (orientation:portrait){#stage{flex-direction:row;align-items:stretch}#side{flex-direction:column;width:112px}canvas{height:100%;width:auto}#bar{flex-direction:row}#next{font-size:15px}}
 @media(max-width:289px) and (max-height:600px) and (orientation:portrait){#stage{flex-direction:row;align-items:stretch}#side{flex-direction:column;width:100px}#order{width:100px}.want em{font-size:12px}#order .want canvas{display:none}canvas{height:100%;width:auto}#eraser{padding:2px 8px;font-size:12px}#eraser svg{width:30px;height:30px}#next{padding:8px 6px}#open{padding:4px}}
+#next,#open,#take{border:3px solid #fff;border-radius:18px;transition:transform .08s,box-shadow .08s}
+#next{background:linear-gradient(#ff9550,#f8433f 55%,#e8204e);box-shadow:inset 0 3px 0 #fff7,inset 0 -4px 0 #0002,0 5px 0 #8f0f2e;animation-duration:1.8s}
+#next:not(:disabled)::after{content:'';display:inline-block;width:.6em;height:.72em;margin-left:.4em;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+#next:disabled{opacity:1;background:linear-gradient(#c3d0d0,#a5b6b7);color:#3a5058;text-shadow:none;box-shadow:0 5px 0 #869a9c}
+#open{background:linear-gradient(#ffe46b,#ffbe1a 60%,#ffad00);box-shadow:inset 0 3px 0 #fff9,inset 0 -4px 0 #0001,0 5px 0 #a86f00;white-space:nowrap}
+#open svg{width:1.25em;height:1.25em;vertical-align:-.25em;margin-right:.25em}
+#next:active:not(:disabled),#open:active,#take:active{transform:translateY(4px);box-shadow:inset 0 3px 0 #fff5,0 1px 0 #0006}
+#eraser{box-shadow:0 4px 0 #17313a}#eraser.on{box-shadow:0 2px 0 #17313a}
+#tools button{box-shadow:inset 0 5px 0 #ffffff59,inset 0 -5px 0 #0000001f,0 3px 0 #17313a4d;transition:transform .1s}
+#tools button.stk{border-radius:14px;box-shadow:0 3px 0 #17313a4d}
+#tools button.on{box-shadow:inset 0 5px 0 #ffffff59,0 0 0 3px #fff,0 4px 8px 2px #0005}
+#step{flex:0 1 142px;min-width:0;white-space:normal;line-height:1.2}.chip{min-width:38px;padding:0 6px;height:34px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:800 12px ui-rounded,system-ui;box-shadow:0 3px 0 #17313a33}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #17313a33}#mute{font-size:17px}
+#shop button{align-items:center;min-height:48px;padding:8px 10px 8px 13px;box-shadow:0 3px 0 #17313a26}
+#shop button:active{transform:translateY(2px);box-shadow:none}
+#shop button span:last-child{padding:5px 12px;border-radius:99px;background:linear-gradient(#ffe46b,#ffbe1a);color:#17313a;white-space:nowrap}
+#shop button span:last-child:empty{display:none}#shop button:disabled span:last-child{background:var(--bg);color:var(--ink)}
+#shop .back{position:sticky;bottom:0;justify-content:center;margin-top:12px;border:3px solid #fff;border-radius:18px;background:linear-gradient(#ff9550,#f8433f 55%,#e8204e);color:#fff;font-weight:900;font-size:18px;text-shadow:0 2px 0 #0005;box-shadow:inset 0 3px 0 #fff7,0 5px 0 #8f0f2e}
+.stars{font-size:20px;line-height:24px;letter-spacing:1px}.stars i{display:inline-block;font-style:normal;animation:star .35s ease-out both}.stars .no{filter:grayscale(1);opacity:.35}
+@keyframes star{0%{transform:scale(0)}70%{transform:scale(1.35)}}
+#tools.end{flex-wrap:wrap}
+#gift{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:4px 12px;border-radius:14px;background:var(--card);font-weight:800;font-size:14px}
+#gift u{flex:1;max-width:190px;height:14px;border-radius:9px;background:var(--bg);overflow:hidden}#gift u i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ffe46b,#ffad00)}
+#gift .dot{margin:0}#gift .shp{margin:0;height:34px}
+#tools #take{border-radius:18px;border-color:#fff;flex:0 1 auto;width:auto;height:auto;min-height:48px;aspect-ratio:auto;padding:6px 16px;background:linear-gradient(#7be07b,#2fae60);color:#fff;font:900 17px ui-rounded,system-ui;text-shadow:0 2px 0 #0005;box-shadow:inset 0 3px 0 #fff7,0 5px 0 #17703a;animation:pulse 1.2s ease-in-out infinite}
+#take .shp{margin:-6px 8px;height:34px}
+@media(prefers-reduced-motion:reduce){#tools #take,.stars i{animation:none}}
 </style>
 </head>
 <body>
-<header><span id="step"></span><button id="mute" aria-label="Sesi aç veya kapat" style="border:0;background:none;font-size:22px">🔊</button><button id="lang" style="border:0;background:none;color:inherit;font-weight:800">TR/EN</button><span id="money"></span></header>
+<header><span id="step"></span><button id="mute" class="chip" aria-label="Sesi aç veya kapat">🔊</button><button id="lang" class="chip">TR/EN</button><span id="money"></span></header>
 <div id="shop" hidden></div>
 <div id="stage"><div id="side"><div id="order"></div>
 <button id="eraser" hidden><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-35 24 22)" stroke="#17313a" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="13" width="36" height="18" rx="4" fill="#ff8fb1"/><path d="M25 13h13a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H25z" fill="#3b7ddd"/></g><path d="M8 43h30" stroke="#17313a" stroke-width="3" stroke-linecap="round"/></svg><span id="ertxt">Silgi</span></button></div><canvas id="c" width="300" height="520"></canvas></div>
@@ -107,7 +134,7 @@ const COL={kirmizi:['#e8442e','kırmızı'],mavi:['#1f7ae0','mavi'],sari:['#ffc2
 const STK={'⭐':'yıldız','⚡':'şimşek','🔥':'alev','🌊':'dalga','🍀':'yonca'};
 const ORDERS=[['Deniz','mavi','🌊',3],['Ece','kirmizi','⚡',2],['Can','sari','⭐',4],['Mira','mor','🔥',3],['Bora','yesil','🍀',2]];
 Object.assign(COL,{pembe:['#ff5fa2','pembe'],turkuaz:['#12c2c9','turkuaz'],siyah:['#222831','siyah'],altin:['#c9a227','altın'],turuncu:['#ff8a1f','turuncu'],beyaz:['#f7f8fa','beyaz'],lime:['#a6e22e','fıstık'],lila:['#c9a0ff','lila'],kahve:['#8b5a2b','kahve'],lacivert:['#24408e','lacivert']});
-Object.assign(STK,{'👑':'taç','💎':'elmas','🚀':'roket'});
+Object.assign(STK,{'👑':'taç','💎':'elmas','🚀':'roket','🌙':'ay','🌈':'gökkuşağı','🎸':'gitar','🦈':'köpek balığı'});
 const SHAPES={kare:['Köşeli','M95 15L205 15Q230 15 230 40L230 480Q230 505 205 505L95 505Q70 505 70 480L70 40Q70 15 95 15Z'],
 damla:['Damla','M70 130C70 0 230 0 230 130C230 290 205 400 165 490Q150 515 135 490C95 400 70 290 70 130Z'],
 kedi:['Kedi kulak','M70 130L78 20L125 52Q150 44 175 52L222 20L230 130L230 410C230 520 70 520 70 410Z'],
@@ -116,13 +143,13 @@ klasik:['Klasik','M70 110C70 0 230 0 230 110L230 410C230 520 70 520 70 410Z'],
 balik:['Balık kuyruk','M70 110C70 0 230 0 230 110L230 500L190 505L150 450L110 505L70 500Z'],
 sivri:['Sivri uçlu','M150 10C215 50 235 100 230 170L220 420C220 520 80 520 80 420L70 170C65 100 85 50 150 10Z'],
 genis:['Geniş bel','M75 90C75 0 225 0 225 90C200 190 200 320 230 420C240 525 60 525 70 420C100 320 100 190 75 90Z']};
-const GOODS=[['Renkler',[['turuncu',40],['pembe',60],['beyaz',75],['turkuaz',90],['lime',105],['siyah',120],['lila',135],['kahve',150],['lacivert',170],['altin',200]]],['Kaykay şekilleri',[['kare',80],['balik',100],['damla',125],['sivri',150],['genis',220],['kedi',260],['roket',300]]],['Çıkartmalar',[['👑',70],['💎',110],['🚀',160]]]];
+const GOODS=[['Renkler',[['turuncu',40],['pembe',60],['beyaz',75],['turkuaz',90],['lime',105],['siyah',120],['lila',135],['kahve',150],['lacivert',170],['altin',200]]],['Kaykay şekilleri',[['kare',80],['balik',100],['damla',125],['sivri',150],['genis',220],['kedi',260],['roket',300]]],['Çıkartmalar',[['🌙',50],['👑',70],['🌈',95],['💎',110],['🎸',140],['🚀',160],['🦈',190]]]];
 let own=['kirmizi','mavi','sari','yesil','mor','⭐','⚡','🔥','🌊','🍀','klasik'],shape='klasik',cur;
 const YT=!!(window.ytgame&&ytgame.IN_PLAYABLES_ENV);
 let EN=false,paused=false,sysAudio=true,loaded=!YT;
 const L=(tr,en)=>EN?en:tr;
-let money=0,no=0;
-if(!YT)try{EN=localStorage.getItem('kl')=='en';money=+localStorage.getItem('km')||0;no=+localStorage.getItem('kn')||0;own=JSON.parse(localStorage.getItem('ko'))||own;shape=localStorage.getItem('ks')||shape}catch(e){}
+let money=0,no=0,stars=0;
+if(!YT)try{EN=localStorage.getItem('kl')=='en';money=+localStorage.getItem('km')||0;no=+localStorage.getItem('kn')||0;stars=+localStorage.getItem('kst')||0;own=JSON.parse(localStorage.getItem('ko'))||own;shape=localStorage.getItem('ks')||shape}catch(e){}
 const S=2,layer=()=>{const l=document.createElement('canvas');l.width=300*S;l.height=520*S;return l};
 const paint=layer(),dirt=layer(),pg=paint.getContext('2d'),dg=dirt.getContext('2d',{willReadFrequently:true});
 c.width=300*S;c.height=520*S;for(const q of[g,pg,dg])q.scale(S,S);
@@ -156,8 +183,8 @@ function score60(cols,d){const px=pg.getImageData(0,0,300*S,520*S).data;
   return pts.filter(([x,y])=>{const i=(y*S*300+x)*S*4,t=parseInt(COL[cols[region(x,y,cols.length,d)]][0].slice(1),16);
     return px[i+3]>200&&Math.abs(px[i]-(t>>16))<8&&Math.abs(px[i+1]-(t>>8&255))<8&&Math.abs(px[i+2]-(t&255))<8}).length/pts.length}
 function save(){if(!loaded)return;
-  if(YT){ytgame.game.saveData(JSON.stringify({money,no,own,shape})).catch(()=>ytgame.health.logError());return}
-  try{localStorage.setItem('km',money);localStorage.setItem('kn',no);localStorage.setItem('ko',JSON.stringify(own));localStorage.setItem('ks',shape)}catch(e){}}
+  if(YT){ytgame.game.saveData(JSON.stringify({money,no,own,shape,stars})).catch(()=>ytgame.health.logError());return}
+  try{localStorage.setItem('km',money);localStorage.setItem('kn',no);localStorage.setItem('kst',stars);localStorage.setItem('ko',JSON.stringify(own));localStorage.setItem('ks',shape)}catch(e){}}
 function start(){
   if(!SHAPES[shape])shape='klasik';if(!Array.isArray(own))own=[];
   for(const k of['kirmizi','mavi','sari','yesil','mor','⭐','⚡','🔥','🌊','🍀','klasik'])if(!own.includes(k))own.push(k);
@@ -217,7 +244,7 @@ const sanded=()=>{const d=dg.getImageData(0,0,300*S,520*S).data;return pts.filte
 
 function choices(list,pick,cur){
   $('tools').className=list.length>8?'many':'';
-  list.forEach(([key,text,bg,label])=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',label);if(bg)b.style.background=bg;if(key===cur)b.className='on';b.onclick=()=>{pick(key);ui()};$('tools').append(b)});
+  list.forEach(([key,text,bg,label])=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',label);if(bg)b.style.background=bg;if(key===cur)b.className='on';if(!bg)b.classList.add('stk');b.onclick=()=>{pick(key);ui()};$('tools').append(b)});
 }
 const INK='#17313a',LOOK={
   Deniz:['#ffd9b0','#8fd3ff','','<g fill="#5a3825"><circle cx="17" cy="24" r="7"/><circle cx="24" cy="16" r="8"/><circle cx="34" cy="14" r="8"/><circle cx="43" cy="18" r="7"/><circle cx="48" cy="26" r="6"/></g>','<g fill="none" stroke="#17313a" stroke-width="2"><circle cx="24" cy="34" r="6.5"/><circle cx="40" cy="34" r="6.5"/><path d="M30.5 34h3"/></g>'],
@@ -230,6 +257,20 @@ function face(name,mood){
   eyes=happy?'<path d="M20 35q4-6 8 0M36 35q4-6 8 0" fill="none"/>':'<g fill="#17313a" stroke="none"><circle cx="24" cy="34" r="2.6"/><circle cx="40" cy="34" r="2.6"/></g>'+({orta:'<path d="M20 28h8M36 25q4-3 8 0" fill="none"/>',uzgun:'<path d="M19 29l8-3M45 29l-8-3" fill="none"/>'}[mood]||''),
   mouth={mutlu:'<path d="M23 42h18q-1 10-9 10t-9-10z" fill="#c22744"/>',orta:'<path d="M27 47l10-2" fill="none"/>',uzgun:'<path d="M26 49q6-6 12 0" fill="none"/>'}[mood]||'<path d="M26 45q6 5 12 0" fill="none"/>';
   return `<svg class="fc ${mood}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${bg}"/>${back}<circle cx="32" cy="35" r="20" fill="${skin}" stroke="${INK}" stroke-width="2"/>${hair}<g stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${eyes}${mouth}</g>${extra}</svg>`}
+// every good order earns stars; 8 stars give the next item from the shop for free
+const ROAD=8,nextGift=()=>GOODS.flatMap(x=>x[1]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).find(k=>!own.includes(k));
+const icon=k=>!k?'<i class="coin"></i>':COL[k]?`<i class="dot" style="background:${COL[k][0]}"></i>`:SHAPES[k]?`<svg class="shp" viewBox="55 0 190 520"><path d="${SHAPES[k][1]}"/></svg>`:k;
+const label=k=>!k?L('60 jeton','60 coins'):COL[k]?COL[k][1]:SHAPES[k]?SHAPES[k][0]:STK[k];
+function giftRow(got){
+  for(const id of['gift','take'])if($(id))$(id).remove();
+  $('tools').className='end';const k=nextGift();
+  if(stars>=ROAD&&!got){const b=document.createElement('button');b.id='take';b.innerHTML=`🎁 ${L('Hediyeni al','Take your gift')} ${icon(k)}`;
+    b.onclick=()=>{if(adBusy||stars<ROAD)return;const k=nextGift();stars-=ROAD;if(k)own.push(k);else money+=60;
+      save();treat();$('money').innerHTML=money+' <i class="coin"></i>';giftRow(label(k))};
+    $('tools').prepend(b);return}
+  const d=document.createElement('div');d.id='gift';
+  d.innerHTML=got?`🎉 ${got} ${L('artık senin!','is yours!')}`:`⭐ ${stars}/${ROAD}<u><i style="width:${Math.min(100,stars/ROAD*100)}%"></i></u>🎁 ${icon(k)}`;
+  $('tools').prepend(d)}
 function card(){
   const [name,col,st,n,od]=order(),have=stickers.filter(x=>x.e===st).length;
   $('order').innerHTML=`<div class="who">${face(name,'bekle')}<span>${L(({Deniz:'Deniz’in',Ece:'Ece’nin',Can:'Can’ın',Mira:'Mira’nın',Bora:'Bora’nın'})[name]+' siparişi',name+'’s order')}</span></div><div class="want"><span>${col.map(c=>`<em><i style="background:${COL[c][0]}"></i>${COL[c][1]}</em>`).join('')}</span><span class="st"><b>${st}</b>${have}/${n}</span></div>`;
@@ -252,11 +293,11 @@ function shop(){
       add(text,has?(sh?(shape===k?L('Kullanılıyor','In use'):L('Kullan','Use')):L('Senin','Owned')):price+' <i class="coin"></i>',has?(!sh||shape===k):money<price,()=>{
         if(!has){money-=price;own.push(k);coins()}
         if(sh){shape=k;if(phase==0)start()}
-        save();$('money').innerHTML=money+' <i class="coin"></i>';shop()});
+        save();$('money').innerHTML=money+' <i class="coin"></i>';if(phase==3)giftRow();shop()});
     }
   }
   if(shape!=='klasik')add(L('Klasik şekil','Classic shape'),L('Kullan','Use'),false,()=>{shape='klasik';if(phase==0)start();save();shop()});
-  add(L('Oyuna dön','Back to game'),'',false,()=>{el.hidden=true;if(phase<3)ui()});
+  add(L('Oyuna dön','Back to game'),'',false,()=>{el.hidden=true;if(phase<3)ui()});el.lastChild.className='back';
   el.hidden=false;
 }
 $('open').onclick=shop;
@@ -286,11 +327,11 @@ $('next').onclick=async()=>{
     const [name,col,st,n,od]=order();
     const right=stickers.filter(s=>s.e===st).length, wrong=stickers.length-right;
     const score=Math.round(score60(col,od)*60+Math.max(0,40*(1-(Math.abs(n-right)+wrong)/n)));
-    const pay=Math.round(score/2);money+=pay;no++;done++;finish(score);
+    const pay=Math.round(score/2),won=score>85?3:score>55?2:score>20?1:0;stars+=won;money+=pay;no++;done++;finish(score);
     save();
     snap(1);phase=3;roll(score);$('money').innerHTML=money+' <i class="coin"></i>';$('tools').textContent='';
-    (showResult=()=>{$('step').textContent=L(`🛹 Skateboard Makeover (Seviye ${no})`,`🛹 Skateboard Makeover (Lv ${no})`);$('order').innerHTML=`${face(name,score>85?'mutlu':score>55?'orta':'uzgun')}${name}: ${score>85?L('Harika olmuş!','Amazing!'):score>55?L('Güzel ama tam istediğim gibi değil.','Nice, but not quite what I wanted.'):L('Bunu istememiştim.','That’s not what I asked for.')} ${score}/100 ${L('puan','points')}, +${pay} <i class="coin"></i>`;
-    $('next').textContent=L('Sıradaki müşteri','Next customer')})();offerDouble(pay);
+    (showResult=()=>{$('step').textContent=L(`🛹 Skateboard Makeover (Seviye ${no})`,`🛹 Skateboard Makeover (Lv ${no})`);$('order').innerHTML=`${face(name,score>85?'mutlu':score>55?'orta':'uzgun')}<div class="stars">${[0,1,2].map(i=>`<i class="${i<won?'':'no'}" style="animation-delay:${.42+i*.18}s">⭐</i>`).join('')}</div>${name}: ${score>85?L('Harika olmuş!','Amazing!'):score>55?L('Güzel ama tam istediğim gibi değil.','Nice, but not quite what I wanted.'):L('Bunu istememiştim.','That’s not what I asked for.')} ${score}/100 ${L('puan','points')}, +${pay} <i class="coin"></i>`;
+    $('next').textContent=L('Sıradaki müşteri','Next customer');giftRow()})();offerDouble(pay);
     if(YT){ytgame.engagement.sendScore({value:no}).catch(()=>{})}
   } else if(!adBusy){
     if(YT&&done>=3&&!rewardUsed&&performance.now()-lastAd>=90000){lastAd=performance.now();hold(true);
@@ -342,17 +383,19 @@ function audio(){if(paused||!sysAudio)return;const A=window.AudioContext||window
   if(!ac){ac=new A();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;loadSpray()}
   if(ac.state!='running')ac.resume()}
 document.addEventListener('pointerdown',audio,true);document.addEventListener('touchend',audio,true);
-let speed=0,loop,filt,gain,sb,sl,sg,out,vol;
+let speed=0,loop,filt,gain,sb,sl,sg,out,vol,room;
 const SPRAY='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';
 const sounding=()=>ac&&!quiet&&!paused&&sysAudio;
 function loadSpray(){
   out=ac.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=4;vol=ac.createGain();vol.gain.value=quiet?0:1;out.connect(vol).connect(ac.destination);
+  const r=ac.sampleRate,ir=ac.createBuffer(1,r*.9|0,r),q=ir.getChannelData(0);let y=0;for(let i=0;i<q.length;i++){y+=(Math.random()*2-1-y)*.35;q[i]=y*Math.pow(1-i/q.length,3)}
+  room=ac.createConvolver();room.buffer=ir;const wet=ac.createGain();wet.gain.value=.22;room.connect(wet).connect(out);
   // spray: many short overlapping pieces of the recording, so no loop tick is heard
   return new Promise(ok=>ac.decodeAudioData(Uint8Array.from(atob(SPRAY),c=>c.charCodeAt(0)).buffer,d=>{
-    const r=d.sampleRate,src=d.getChannelData(0),n=r*3|0,g=r*.16|0,h=g>>1,from=r*.06|0,room=src.length-from-g-(r*.06|0);
-    if(room<1){sb=d;return ok()}
+    const r=d.sampleRate,src=d.getChannelData(0),n=r*3|0,g=r*.16|0,h=g>>1,from=r*.06|0,span=src.length-from-g-(r*.06|0);
+    if(span<1){sb=d;return ok()}
     const b=ac.createBuffer(1,n-n%h,r),o=b.getChannelData(0);
-    for(let at=0;at<o.length;at+=h){const p=from+Math.random()*room|0;for(let i=0;i<g;i++)o[(at+i)%o.length]+=src[p+i]*Math.sin(Math.PI*i/g)}
+    for(let at=0;at<o.length;at+=h){const p=from+Math.random()*span|0;for(let i=0;i<g;i++)o[(at+i)%o.length]+=src[p+i]*Math.sin(Math.PI*i/g)}
     sb=b;ok()},ok))}
 function rub(d=6,dy=0){if(!sounding())return;
   const spray=phase==1&&color!='sil',t=ac.currentTime;
@@ -374,11 +417,12 @@ document.addEventListener('pointerup',hush,true);document.addEventListener('poin
 function tone(f,to,at,dur,vol,type='sine'){const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;
   o.frequency.setValueAtTime(f,t);if(to!=f)o.frequency.exponentialRampToValueAtTime(to,t+dur*.6);
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.006);v.gain.exponentialRampToValueAtTime(.0005,t+dur);v.gain.linearRampToValueAtTime(0,t+dur+.01);
-  o.connect(v).connect(out);o.start(t);o.stop(t+dur+.02)}
-const bell=(f,at,vol=.2,dur=.5)=>{tone(f,f,at,dur,vol);tone(f*2,f*2,at,dur*.5,vol*.3);tone(f*3,f*3,at,dur*.25,vol*.12)};
-const coins=()=>{if(sounding()){bell(1047,0,.16,.3);bell(1568,.08,.2,.55)}};
-const tap=()=>{if(sounding())tone(520,300,0,.08,.4)};
-const pop=on=>{if(sounding())on?tone(320,760,0,.16,.6):tone(620,260,0,.16,.5)};
+  o.connect(v);v.connect(out);v.connect(room);o.start(t);o.stop(t+dur+.02)}
+const bell=(f,at,vol=.2,dur=.5)=>{tone(f,f,at,dur,vol);tone(f*1.004,f*1.004,at,dur*.8,vol*.35);tone(f*2,f*2,at,dur*.4,vol*.22);tone(f*4,f*4,at,.09,vol*.2)};
+const coins=()=>{if(sounding()){bell(784,0,.16,.35);bell(1175,.08,.18,.6)}};
+const tap=()=>{if(sounding()){tone(392,262,0,.09,.34,'triangle');tone(1047,784,0,.03,.08)}};
+const treat=()=>{if(sounding())[523,659,784,1047,1319].forEach((f,i)=>bell(f,i*.075,.18,i==4?.9:.35))};
+const pop=on=>{if(sounding())on?(tone(294,587,0,.15,.55),tone(1175,1175,.07,.12,.08)):tone(523,262,0,.16,.45)};
 function finish(score){if(!sounding())return;
   for(let i=0;i<4;i++)tone(240,120,i*.1,.07,.3,'triangle');
   (score>85?[523,659,784,1047]:score>55?[523,659,784]:[440,392]).forEach((f,i,a)=>bell(f,.42+i*.11,.2,i==a.length-1?.8:.35));
@@ -407,13 +451,13 @@ requestAnimationFrame(anim);
 const TR_NAMES={c:{},s:{},h:{}};
 for(const k in COL)TR_NAMES.c[k]=COL[k][1];for(const k in STK)TR_NAMES.s[k]=STK[k];for(const k in SHAPES)TR_NAMES.h[k]=SHAPES[k][0];
 const EN_C={kirmizi:'red',mavi:'blue',sari:'yellow',yesil:'green',mor:'purple',pembe:'pink',turkuaz:'teal',siyah:'black',altin:'gold',turuncu:'orange',beyaz:'white',lime:'lime',lila:'lilac',kahve:'brown',lacivert:'navy'};
-const EN_S={'⭐':'star','⚡':'bolt','🔥':'flame','🌊':'wave','🍀':'clover','👑':'crown','💎':'gem','🚀':'rocket'};
+const EN_S={'⭐':'star','⚡':'bolt','🔥':'flame','🌊':'wave','🍀':'clover','👑':'crown','💎':'gem','🚀':'rocket','🌙':'moon','🌈':'rainbow','🎸':'guitar','🦈':'shark'};
 const EN_H={klasik:'Classic',balik:'Fishtail',sivri:'Pointed',genis:'Wide ends',kare:'Boxy',damla:'Teardrop',kedi:'Cat ears',roket:'Rocket'};
 function applyLang(){
   for(const k in COL)COL[k][1]=EN?EN_C[k]:TR_NAMES.c[k];
   for(const k in STK)STK[k]=EN?EN_S[k]:TR_NAMES.s[k];
   for(const k in SHAPES)SHAPES[k][0]=EN?EN_H[k]:TR_NAMES.h[k];
-  document.documentElement.lang=L('tr','en');document.title=L('Skateboard Makeover','Skateboard Makeover');$('open').textContent=L('🛒 Dükkân','🛒 Shop');$('ertxt').textContent=L('Silgi','Eraser');
+  document.documentElement.lang=L('tr','en');document.title=L('Skateboard Makeover','Skateboard Makeover');$('open').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#17313a" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10" fill="#fff"/><path d="M3 4h18l1.5 6h-21z" fill="#e8442e"/><path d="M10 20v-6h4v6"/></svg>'+L('Dükkân','Shop');$('ertxt').textContent=L('Silgi','Eraser');
   if(phase<3)ui();else{showResult();draw()}
 }
 $('lang').onclick=()=>{stopDemo();EN=!EN;try{localStorage.setItem('kl',EN?'en':'tr')}catch(e){}applyLang()};
@@ -428,7 +472,7 @@ if(YT){
   $('next').style.visibility='hidden';
   (async()=>{
     try{EN=!(await ytgame.system.getLanguage()).startsWith('tr')}catch(e){EN=true}
-    try{const d=JSON.parse(await ytgame.game.loadData()||'{}');money=d.money||0;no=d.no||0;own=d.own||own;shape=d.shape||shape;loaded=true}catch(e){ytgame.health.logError()}
+    try{const d=JSON.parse(await ytgame.game.loadData()||'{}');money=d.money||0;no=d.no||0;stars=d.stars||0;own=d.own||own;shape=d.shape||shape;loaded=true}catch(e){ytgame.health.logError()}
     stopDemo();start();applyLang();$('next').style.visibility='';
     ytgame.game.gameReady();
   })();

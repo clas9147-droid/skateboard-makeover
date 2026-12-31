@@ -81,6 +81,12 @@ header{flex-wrap:wrap}
 @media(max-width:340px){#stage{flex-direction:column;align-items:center}#side{flex-direction:row;width:auto}#order{width:112px}canvas{min-height:0;height:auto;width:100%}#bar{flex-direction:column}#open{padding:8px}#tools{flex-wrap:wrap}}
 .dot{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);vertical-align:-4px;margin-right:8px}
 .shp{width:16px;height:42px;vertical-align:middle;margin:-10px 12px -10px 2px;fill:var(--hot);stroke:var(--ink);stroke-width:16}
+.who{display:flex;align-items:center;justify-content:center;gap:5px;text-align:left;font-size:13px;line-height:1.15}
+.fc{display:block;width:80px;height:80px;margin:0 auto 4px;flex:none}.who .fc{width:34px;height:34px;margin:0}
+.fc.mutlu{animation:hop .45s ease-in-out 5}.fc.uzgun{animation:nod .5s ease-in-out 2}
+@keyframes hop{50%{transform:translateY(-7px) rotate(5deg)}}@keyframes nod{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(max-height:335px),(max-width:289px){.fc{width:52px;height:52px}.who .fc{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.fc{animation:none!important}}
 #open:disabled{opacity:.45}
 #tools #dbl{flex:0 1 auto;width:auto;height:auto;min-height:48px;aspect-ratio:auto;border-radius:14px;border-color:var(--ink);padding:6px 14px;color:var(--ink);font:800 15px ui-rounded,system-ui}
 #tools.many{display:grid;grid-template-columns:repeat(8,minmax(0,48px));justify-content:center}#tools.many button{width:100%}
@@ -125,7 +131,8 @@ function setShape(){deck=new Path2D(SHAPES[shape][1]);
 
 pts=[];for(let y=12;y<515;y+=8)for(let x=66;x<236;x+=8)if(g.isPointInPath(deck,x*S,y*S))pts.push([x,y]);
   wheels=[];for(const y of[112,408]){let x=0;while(x<150&&!g.isPointInPath(deck,x*S,y*S))x++;wheels.push([x-8,y],[308-x,y])}}
-let finger,showResult,wheels=[],rollT=0,rollId=0;
+const shots=[layer(),layer()],snap=i=>{const x=shots[i].getContext('2d');x.clearRect(0,0,300*S,520*S);x.drawImage(c,0,0)};
+let bits=[],finger,showResult,wheels=[],rollT=0,rollId=0;
 let phase,color,sticker,stickers,last,down=false;
 
 const pick=a=>a[Math.random()*a.length|0];
@@ -163,10 +170,11 @@ function start(){
   pg.clearRect(0,0,300,520);dg.globalCompositeOperation='source-over';
   dg.fillStyle='#6d665c';dg.fillRect(0,0,300,520);
   for(let i=0;i<500;i++){dg.fillStyle=['#4d463d','#8a8378','#5b4a33'][i%3];dg.beginPath();dg.arc(Math.random()*300,Math.random()*520,1+Math.random()*6,0,7);dg.fill()}
-  ui();
+  ui();snap(0);
 }
 function draw(){
-  g.clearRect(0,0,300,520);g.save();
+  g.clearRect(0,0,300,520);if(phase==3&&rollT>=1.5){compare();return}
+  g.save();
   if(phase==3){const m=Math.max(0,(rollT-.8)/.7);g.translate(0,-620*m*m);
     g.fillStyle='#fff4d6';g.strokeStyle='#17313a';g.lineWidth=6;
     wheels.forEach(([x,y],i)=>{const u=Math.min(1,Math.max(0,(rollT-i*.1)/.2)),z=u<1?u*(1.6-.6*u):1;if(!z)return;
@@ -186,12 +194,24 @@ function draw(){
   for(const s of stickers)g.fillText(s.e,s.x,s.y);
   g.restore();
 }
-function roll(){
-  const id=++rollId;let was;rollT=0;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){rollT=.8;draw();return}
+// after the board rolls away: before and after side by side, with confetti for a good result
+function compare(){
+  const u=Math.min(1,(rollT-1.5)/.3),z=u<1?u*(1.5-.5*u):1;
+  [[76,L('Önce','Before'),'#5d6b70'],[224,L('Sonra','After'),'#e8204e']].forEach(([x,text,bg],i)=>{
+    g.save();g.translate(x,285);g.scale(z*.62,z*.62);g.drawImage(shots[i],-150,-260,300,520);g.restore();
+    g.fillStyle=bg;g.beginPath();g.moveTo(x-34,58);g.arcTo(x+50,58,x+50,96,19);g.arcTo(x+50,96,x-50,96,19);g.arcTo(x-50,96,x-50,58,19);g.arcTo(x-50,58,x+50,58,19);g.closePath();g.fill();
+    g.fillStyle='#fff';g.font='800 23px ui-rounded,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,78)});
+  g.fillStyle='#ffc21c';g.strokeStyle='#17313a';g.lineWidth=4;g.lineJoin='round';g.beginPath();g.moveTo(140,268);g.lineTo(164,285);g.lineTo(140,302);g.closePath();g.stroke();g.fill();
+  const t=rollT-1.5;if(t<2.8)for(const b of bits){
+    g.save();g.globalAlpha=Math.min(1,2.8-t);g.translate(b.x+18*Math.sin(t*3+b.a),-20-b.d+(b.v+70*t)*t);g.rotate(b.a+t*b.r);g.fillStyle=b.c;g.fillRect(-5,-3,10,6);g.restore()}
+}
+function roll(score){
+  const id=++rollId,colors=['#e8442e','#1f7ae0','#ffc21c','#2fae60','#ff5fa2','#12c2c9'];let was;rollT=0;
+  bits=Array.from({length:score>85?80:score>55?30:0},(_,i)=>({x:Math.random()*300,d:Math.random()*120,v:120+Math.random()*140,a:Math.random()*6,r:3+Math.random()*6,c:colors[i%6]}));
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){rollT=9;draw();return}
   const f=t=>{if(id!=rollId||phase!=3)return;
-    if(!paused){rollT+=Math.min(.05,(t-(was??t))/1000);draw()}
-    was=t;if(rollT<1.5)requestAnimationFrame(f)};
+    if(!paused){const old=rollT;rollT+=Math.min(.05,(t-(was??t))/1000);if(old<1.5&&rollT>=1.5)pop(true);draw()}
+    was=t;if(rollT<4.4)requestAnimationFrame(f)};
   requestAnimationFrame(f)}
 const sanded=()=>{const d=dg.getImageData(0,0,300*S,520*S).data;return pts.filter(([x,y])=>d[(y*S*300+x)*S*4+3]<60).length/pts.length};
 
@@ -199,9 +219,20 @@ function choices(list,pick,cur){
   $('tools').className=list.length>8?'many':'';
   list.forEach(([key,text,bg,label])=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',label);if(bg)b.style.background=bg;if(key===cur)b.className='on';b.onclick=()=>{pick(key);ui()};$('tools').append(b)});
 }
+const INK='#17313a',LOOK={
+  Deniz:['#ffd9b0','#8fd3ff','','<g fill="#5a3825"><circle cx="17" cy="24" r="7"/><circle cx="24" cy="16" r="8"/><circle cx="34" cy="14" r="8"/><circle cx="43" cy="18" r="7"/><circle cx="48" cy="26" r="6"/></g>','<g fill="none" stroke="#17313a" stroke-width="2"><circle cx="24" cy="34" r="6.5"/><circle cx="40" cy="34" r="6.5"/><path d="M30.5 34h3"/></g>'],
+  Ece:['#f3c398','#ffb3cf','<path d="M11 58V30a21 21 0 0 1 42 0v28z" fill="#2b2024"/>','<path d="M12 31a20 19 0 0 1 40 0c-9 0-17-3-22-9-4 6-10 9-18 9z" fill="#2b2024"/>',''],
+  Can:['#e8b088','#c5e88a','','<path d="M12 27a20 18 0 0 1 40 0z" fill="#e8442e" stroke="#17313a" stroke-width="2"/><path d="M30 24h27q3 5-3 5H30z" fill="#b52a18" stroke="#17313a" stroke-width="2"/>',''],
+  Mira:['#a86b43','#ffe08a','<circle cx="32" cy="9" r="8" fill="#4a2a6b"/>','<path d="M12 32a20 20 0 0 1 40 0c-4-7-11-11-20-11s-16 4-20 11z" fill="#4a2a6b"/>',''],
+  Bora:['#f0c09a','#d3c2ff','','<path d="M12 28l2-10 8-6 20-1 9 7 1 10c-10-5-30-5-40 0z" fill="#c9853f"/><path d="M12 37c1 24 39 24 40 0-4 5-9 6-20 6s-16-1-20-6z" fill="#c9853f"/>','']};
+function face(name,mood){
+  const [skin,bg,back,hair,extra]=LOOK[name],happy=mood=='mutlu',
+  eyes=happy?'<path d="M20 35q4-6 8 0M36 35q4-6 8 0" fill="none"/>':'<g fill="#17313a" stroke="none"><circle cx="24" cy="34" r="2.6"/><circle cx="40" cy="34" r="2.6"/></g>'+({orta:'<path d="M20 28h8M36 25q4-3 8 0" fill="none"/>',uzgun:'<path d="M19 29l8-3M45 29l-8-3" fill="none"/>'}[mood]||''),
+  mouth={mutlu:'<path d="M23 42h18q-1 10-9 10t-9-10z" fill="#c22744"/>',orta:'<path d="M27 47l10-2" fill="none"/>',uzgun:'<path d="M26 49q6-6 12 0" fill="none"/>'}[mood]||'<path d="M26 45q6 5 12 0" fill="none"/>';
+  return `<svg class="fc ${mood}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${bg}"/>${back}<circle cx="32" cy="35" r="20" fill="${skin}" stroke="${INK}" stroke-width="2"/>${hair}<g stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${eyes}${mouth}</g>${extra}</svg>`}
 function card(){
   const [name,col,st,n,od]=order(),have=stickers.filter(x=>x.e===st).length;
-  $('order').innerHTML=`${L(({Deniz:'Deniz’in',Ece:'Ece’nin',Can:'Can’ın',Mira:'Mira’nın',Bora:'Bora’nın'})[name]+' siparişi',name+'’s order')} 👇<div class="want"><span>${col.map(c=>`<em><i style="background:${COL[c][0]}"></i>${COL[c][1]}</em>`).join('')}</span><span class="st"><b>${st}</b>${have}/${n}</span></div>`;
+  $('order').innerHTML=`<div class="who">${face(name,'bekle')}<span>${L(({Deniz:'Deniz’in',Ece:'Ece’nin',Can:'Can’ın',Mira:'Mira’nın',Bora:'Bora’nın'})[name]+' siparişi',name+'’s order')}</span></div><div class="want"><span>${col.map(c=>`<em><i style="background:${COL[c][0]}"></i>${COL[c][1]}</em>`).join('')}</span><span class="st"><b>${st}</b>${have}/${n}</span></div>`;
   const m=layer(),x=m.getContext('2d');x.scale(S,S);m.style.cssText='height:104px;width:60px;flex:none';
   x.save();x.clip(deck);order()[1].forEach((c,i)=>{x.fillStyle=COL[c][0];x.fill(area(i))});x.restore();
   x.lineWidth=12;x.strokeStyle='#17313a';x.stroke(deck);
@@ -212,6 +243,7 @@ function card(){
 function shop(){
   stopDemo();const el=$('shop');el.innerHTML=`<h2>${L('Dükkân','Shop')}: ${money} <i class="coin"></i></h2>`;
   const add=(text,right,off,fn)=>{const b=document.createElement('button');b.innerHTML=`<span>${text}</span><span>${right}</span>`;b.disabled=off;b.onclick=fn;el.append(b)};
+  if(YT&&done>=shopAt)add(L('🎬 Reklam izle, 40 jeton kazan','🎬 Watch an ad, get 40 coins'),'',false,shopAd);
   for(const [title,items] of GOODS){
     el.insertAdjacentHTML('beforeend',`<h2>${EN?{'Renkler':'Colors','Kaykay şekilleri':'Board shapes','Çıkartmalar':'Stickers'}[title]:title}</h2>`);
     for(const [k,price] of items){
@@ -229,7 +261,7 @@ function shop(){
 }
 $('open').onclick=shop;
 for(const n of['pointerdown','pointermove','click','keydown'])window.addEventListener(n,e=>{if(paused){e.stopImmediatePropagation();if(e.key!='Escape')e.preventDefault()}},true);
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('shop').hidden){$('shop').hidden=true;if(phase<3)ui()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!adBusy&&!$('shop').hidden){$('shop').hidden=true;if(phase<3)ui()}});
 $('eraser').onclick=()=>{color='sil';ui()};
 function ui(){
   const [name,col,st,n,od]=order();
@@ -254,29 +286,36 @@ $('next').onclick=async()=>{
     const [name,col,st,n,od]=order();
     const right=stickers.filter(s=>s.e===st).length, wrong=stickers.length-right;
     const score=Math.round(score60(col,od)*60+Math.max(0,40*(1-(Math.abs(n-right)+wrong)/n)));
-    const pay=Math.round(score/2);money+=pay;no++;finish(score);
+    const pay=Math.round(score/2);money+=pay;no++;done++;finish(score);
     save();
-    phase=3;roll();$('money').innerHTML=money+' <i class="coin"></i>';$('tools').textContent='';
-    (showResult=()=>{$('step').textContent=L(`🛹 Skateboard Makeover (Seviye ${no})`,`🛹 Skateboard Makeover (Lv ${no})`);$('order').innerHTML=`${name}: ${score>85?L('Harika olmuş!','Amazing!'):score>55?L('Güzel ama tam istediğim gibi değil.','Nice, but not quite what I wanted.'):L('Bunu istememiştim.','That’s not what I asked for.')} ${score}/100 ${L('puan','points')}, +${pay} <i class="coin"></i>`;
+    snap(1);phase=3;roll(score);$('money').innerHTML=money+' <i class="coin"></i>';$('tools').textContent='';
+    (showResult=()=>{$('step').textContent=L(`🛹 Skateboard Makeover (Seviye ${no})`,`🛹 Skateboard Makeover (Lv ${no})`);$('order').innerHTML=`${face(name,score>85?'mutlu':score>55?'orta':'uzgun')}${name}: ${score>85?L('Harika olmuş!','Amazing!'):score>55?L('Güzel ama tam istediğim gibi değil.','Nice, but not quite what I wanted.'):L('Bunu istememiştim.','That’s not what I asked for.')} ${score}/100 ${L('puan','points')}, +${pay} <i class="coin"></i>`;
     $('next').textContent=L('Sıradaki müşteri','Next customer')})();offerDouble(pay);
     if(YT){ytgame.engagement.sendScore({value:no}).catch(()=>{})}
   } else if(!adBusy){
-    if(YT&&no%3==0&&!rewardUsed){hold(true);
+    if(YT&&done>=3&&!rewardUsed&&performance.now()-lastAd>=90000){lastAd=performance.now();hold(true);
       try{await Promise.race([ytgame.ads.requestInterstitialAd(),new Promise(r=>setTimeout(r,10000))])}catch(e){}
       hold(false)}
     start()}
 };
-let adBusy=false,rewardUsed=false;
-function hold(on){adBusy=on;$('next').disabled=$('open').disabled=on}
+let adBusy=false,rewardUsed=false,adId=0,done=0,lastAd=-1e9,shopAt=0;
+function hold(on){adBusy=on;$('next').disabled=$('open').disabled=on;
+  const open=!$('shop').hidden;if(on){adId++;if(open)for(const b of $('shop').querySelectorAll('button'))b.disabled=true}
+  else{if(phase<3)ui();if(open)shop()}}
+// optional ad: the player taps, buttons stay blocked until it settles (10 s at most), true = reward earned
+async function reward(name){
+  hold(true);const id=adId,free=()=>{if(adBusy&&adId==id)hold(false)};setTimeout(free,10000);let ok=false;
+  try{ok=await ytgame.ads.requestRewardedAd(name)}catch(e){}
+  free();return ok===true}
+function earn(n){money+=n;save();coins();$('money').innerHTML=money+' <i class="coin"></i>';if(!$('shop').hidden)shop()}
+async function shopAd(){if(adBusy)return;shopAt=done+3;if(await reward('shop-coins-40'))earn(40)}
 function offerDouble(pay){
   rewardUsed=false;if(!YT||!pay)return;
   const b=document.createElement('button');b.id='dbl';b.textContent=L('🎬 Reklam izle, jetonunu ikiye katla','🎬 Watch an ad to double your coins');
   b.onclick=async()=>{
-    if(rewardUsed||adBusy)return;rewardUsed=true;b.disabled=true;let ok=false;const id=no,free=()=>{if(adBusy&&no==id&&phase==3)hold(false)};hold(true);setTimeout(free,10000);
-    try{ok=await ytgame.ads.requestRewardedAd('double-order-coins')}catch(e){}
-    free();
-    if(ok!==true){b.remove();return}
-    money+=pay;save();coins();$('money').innerHTML=money+' <i class="coin"></i>';if(!$('shop').hidden)shop();
+    if(rewardUsed||adBusy)return;rewardUsed=true;b.disabled=true;
+    if(!await reward('double-order-coins')){b.remove();return}
+    earn(pay);
     b.textContent=`+${pay} ${L('jeton daha!','more coins!')}`};
   $('tools').append(b)}
 function at(e){const r=c.getBoundingClientRect(),k=Math.min(r.width/300,r.height/520);return{x:(e.clientX-r.left-(r.width-300*k)/2)/k,y:(e.clientY-r.top-(r.height-520*k)/2)/k}}
@@ -369,7 +408,7 @@ function applyLang(){
   for(const k in STK)STK[k]=EN?EN_S[k]:TR_NAMES.s[k];
   for(const k in SHAPES)SHAPES[k][0]=EN?EN_H[k]:TR_NAMES.h[k];
   document.documentElement.lang=L('tr','en');document.title=L('Skateboard Makeover','Skateboard Makeover');$('open').textContent=L('🛒 Dükkân','🛒 Shop');$('ertxt').textContent=L('Silgi','Eraser');
-  if(phase<3)ui();else showResult();
+  if(phase<3)ui();else{showResult();draw()}
 }
 $('lang').onclick=()=>{stopDemo();EN=!EN;try{localStorage.setItem('kl',EN?'en':'tr')}catch(e){}applyLang()};
 applyLang();

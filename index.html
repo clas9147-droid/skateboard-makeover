@@ -109,7 +109,12 @@ header{flex-wrap:wrap}
 #shop button:active{transform:translateY(2px);box-shadow:none}
 #shop button span:last-child{padding:5px 12px;border-radius:99px;background:linear-gradient(#ffe46b,#ffbe1a);color:#17313a;white-space:nowrap}
 #shop button span:last-child:empty{display:none}#shop button:disabled span:last-child{background:var(--bg);color:var(--ink)}
-#shop .back{position:sticky;bottom:0;justify-content:center;margin-top:12px;border:3px solid #fff;border-radius:18px;background:linear-gradient(#ff9550,#f8433f 55%,#e8204e);color:#fff;font-weight:900;font-size:18px;text-shadow:0 2px 0 #0005;box-shadow:inset 0 3px 0 #fff7,0 5px 0 #8f0f2e}
+#shop .back{position:sticky;bottom:0;justify-content:center;margin-top:12px;border:3px solid #fff;border-radius:18px;background:linear-gradient(#ff9550,#f8433f 55%,#e8204e);color:#fff;font-weight:900;font-size:18px;text-shadow:0 2px 0 #0005;box-shadow:inset 0 3px 0 #fff7,0 5px 0 #8f0f2e,0 26px 0 6px var(--bg)}
+#order{position:relative}#order.day{border-color:#ffad00;box-shadow:0 0 0 3px #ffe46b}
+.tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:1px 9px;border-radius:99px;background:linear-gradient(#ffe46b,#ffbe1a);color:#17313a;font-size:12px;font-weight:900;white-space:nowrap}#order.day .who{margin-top:5px}
+@media(max-width:289px){#tools:not(.end){flex-wrap:nowrap}}
+@media(min-width:341px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:1/1) and (max-height:620px){#side{flex-direction:row;align-items:flex-start;width:auto}#order{width:112px}}
+@media(min-width:341px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:1/1) and (max-height:440px){.want canvas{display:none}}
 .stars{font-size:20px;line-height:24px;letter-spacing:1px}.stars i{display:inline-block;font-style:normal;animation:star .35s ease-out both}.stars .no{filter:grayscale(1);opacity:.35}
 @keyframes star{0%{transform:scale(0)}70%{transform:scale(1.35)}}
 #tools.end{flex-wrap:wrap}
@@ -148,8 +153,8 @@ let own=['kirmizi','mavi','sari','yesil','mor','⭐','⚡','🔥','🌊','🍀',
 const YT=!!(window.ytgame&&ytgame.IN_PLAYABLES_ENV);
 let EN=false,paused=false,sysAudio=true,loaded=!YT;
 const L=(tr,en)=>EN?en:tr;
-let money=0,no=0,stars=0;
-if(!YT)try{EN=localStorage.getItem('kl')=='en';money=+localStorage.getItem('km')||0;no=+localStorage.getItem('kn')||0;stars=+localStorage.getItem('kst')||0;own=JSON.parse(localStorage.getItem('ko'))||own;shape=localStorage.getItem('ks')||shape}catch(e){}
+let money=0,no=0,stars=0,day='',special=false;const today=()=>new Date().toDateString();
+if(!YT)try{EN=localStorage.getItem('kl')=='en';money=+localStorage.getItem('km')||0;no=+localStorage.getItem('kn')||0;stars=+localStorage.getItem('kst')||0;day=localStorage.getItem('kd')||'';own=JSON.parse(localStorage.getItem('ko'))||own;shape=localStorage.getItem('ks')||shape}catch(e){}
 const S=2,layer=()=>{const l=document.createElement('canvas');l.width=300*S;l.height=520*S;return l};
 const paint=layer(),dirt=layer(),pg=paint.getContext('2d'),dg=dirt.getContext('2d',{willReadFrequently:true});
 c.width=300*S;c.height=520*S;for(const q of[g,pg,dg])q.scale(S,S);
@@ -183,8 +188,8 @@ function score60(cols,d){const px=pg.getImageData(0,0,300*S,520*S).data;
   return pts.filter(([x,y])=>{const i=(y*S*300+x)*S*4,t=parseInt(COL[cols[region(x,y,cols.length,d)]][0].slice(1),16);
     return px[i+3]>200&&Math.abs(px[i]-(t>>16))<8&&Math.abs(px[i+1]-(t>>8&255))<8&&Math.abs(px[i+2]-(t&255))<8}).length/pts.length}
 function save(){if(!loaded)return;
-  if(YT){ytgame.game.saveData(JSON.stringify({money,no,own,shape,stars})).catch(()=>ytgame.health.logError());return}
-  try{localStorage.setItem('km',money);localStorage.setItem('kn',no);localStorage.setItem('kst',stars);localStorage.setItem('ko',JSON.stringify(own));localStorage.setItem('ks',shape)}catch(e){}}
+  if(YT){ytgame.game.saveData(JSON.stringify({money,no,own,shape,stars,day})).catch(()=>ytgame.health.logError());return}
+  try{localStorage.setItem('km',money);localStorage.setItem('kn',no);localStorage.setItem('kst',stars);localStorage.setItem('kd',day);localStorage.setItem('ko',JSON.stringify(own));localStorage.setItem('ks',shape)}catch(e){}}
 function start(){
   if(!SHAPES[shape])shape='klasik';if(!Array.isArray(own))own=[];
   for(const k of['kirmizi','mavi','sari','yesil','mor','⭐','⚡','🔥','🌊','🍀','klasik'])if(!own.includes(k))own.push(k);
@@ -193,7 +198,7 @@ function start(){
   const k=no<2?1:no<5?2:pick([2,3]),left=own.filter(c=>COL[c]),cols=[];
   while(cols.length<k)cols.push(left.splice(Math.random()*left.length|0,1)[0]);
   cur=[ORDERS[no%ORDERS.length][0],cols,pick(own.filter(c=>STK[c])),2+(Math.random()*3|0),k>1?pick(Object.keys(DIRS)):'dik'];
-  parts=k;dir=cur[4];
+  parts=k;dir=cur[4];special=no>0&&day!=today(); // the first order of each day pays double
   pg.clearRect(0,0,300,520);dg.globalCompositeOperation='source-over';
   dg.fillStyle='#6d665c';dg.fillRect(0,0,300,520);
   for(let i=0;i<500;i++){dg.fillStyle=['#4d463d','#8a8378','#5b4a33'][i%3];dg.beginPath();dg.arc(Math.random()*300,Math.random()*520,1+Math.random()*6,0,7);dg.fill()}
@@ -269,11 +274,12 @@ function giftRow(got){
       save();treat();$('money').innerHTML=money+' <i class="coin"></i>';giftRow(label(k))};
     $('tools').prepend(b);return}
   const d=document.createElement('div');d.id='gift';
-  d.innerHTML=got?`🎉 ${got} ${L('artık senin!','is yours!')}`:`⭐ ${stars}/${ROAD}<u><i style="width:${Math.min(100,stars/ROAD*100)}%"></i></u>🎁 ${icon(k)}`;
+  d.innerHTML=got?`🎉 ${got} ${L('artık senin!',/coins$/.test(got)?'are yours!':'is yours!')}`:`⭐ ${stars}/${ROAD}<u><i style="width:${Math.min(100,stars/ROAD*100)}%"></i></u>🎁 ${icon(k)}`;
   $('tools').prepend(d)}
 function card(){
   const [name,col,st,n,od]=order(),have=stickers.filter(x=>x.e===st).length;
-  $('order').innerHTML=`<div class="who">${face(name,'bekle')}<span>${L(({Deniz:'Deniz’in',Ece:'Ece’nin',Can:'Can’ın',Mira:'Mira’nın',Bora:'Bora’nın'})[name]+' siparişi',name+'’s order')}</span></div><div class="want"><span>${col.map(c=>`<em><i style="background:${COL[c][0]}"></i>${COL[c][1]}</em>`).join('')}</span><span class="st"><b>${st}</b>${have}/${n}</span></div>`;
+  $('order').className=special?'day':'';
+  $('order').innerHTML=`${special?`<div class="tag">${L('2 kat','Double')} <i class="coin"></i></div>`:''}<div class="who">${face(name,'bekle')}<span>${special?L('Günün siparişi','Order of the day'):L(({Deniz:'Deniz’in',Ece:'Ece’nin',Can:'Can’ın',Mira:'Mira’nın',Bora:'Bora’nın'})[name]+' siparişi',name+'’s order')}</span></div><div class="want"><span>${col.map(c=>`<em><i style="background:${COL[c][0]}"></i>${COL[c][1]}</em>`).join('')}</span><span class="st"><b>${st}</b>${have}/${n}</span></div>`;
   const m=layer(),x=m.getContext('2d');x.scale(S,S);m.style.cssText='height:104px;width:60px;flex:none';
   x.save();x.clip(deck);order()[1].forEach((c,i)=>{x.fillStyle=COL[c][0];x.fill(area(i))});x.restore();
   x.lineWidth=12;x.strokeStyle='#17313a';x.stroke(deck);
@@ -327,10 +333,10 @@ $('next').onclick=async()=>{
     const [name,col,st,n,od]=order();
     const right=stickers.filter(s=>s.e===st).length, wrong=stickers.length-right;
     const score=Math.round(score60(col,od)*60+Math.max(0,40*(1-(Math.abs(n-right)+wrong)/n)));
-    const pay=Math.round(score/2),won=score>85?3:score>55?2:score>20?1:0;stars+=won;money+=pay;no++;done++;finish(score);
+    const pay=Math.round(score/2)*(special?2:1),won=score>85?3:score>55?2:score>20?1:0;stars+=won;money+=pay;if(special)day=today();no++;done++;finish(score);
     save();
     snap(1);phase=3;roll(score);$('money').innerHTML=money+' <i class="coin"></i>';$('tools').textContent='';
-    (showResult=()=>{$('step').textContent=L(`🛹 Skateboard Makeover (Seviye ${no})`,`🛹 Skateboard Makeover (Lv ${no})`);$('order').innerHTML=`${face(name,score>85?'mutlu':score>55?'orta':'uzgun')}<div class="stars">${[0,1,2].map(i=>`<i class="${i<won?'':'no'}" style="animation-delay:${.42+i*.18}s">⭐</i>`).join('')}</div>${name}: ${score>85?L('Harika olmuş!','Amazing!'):score>55?L('Güzel ama tam istediğim gibi değil.','Nice, but not quite what I wanted.'):L('Bunu istememiştim.','That’s not what I asked for.')} ${score}/100 ${L('puan','points')}, +${pay} <i class="coin"></i>`;
+    (showResult=()=>{$('order').className='';$('step').textContent=L(`🛹 Skateboard Makeover (Seviye ${no})`,`🛹 Skateboard Makeover (Lv ${no})`);$('order').innerHTML=`${face(name,score>85?'mutlu':score>55?'orta':'uzgun')}<div class="stars">${[0,1,2].map(i=>`<i class="${i<won?'':'no'}" style="animation-delay:${.42+i*.18}s">⭐</i>`).join('')}</div>${name}: ${score>85?L('Harika olmuş!','Amazing!'):score>55?L('Güzel ama tam istediğim gibi değil.','Nice, but not quite what I wanted.'):L('Bunu istememiştim.','That’s not what I asked for.')} ${score}/100 ${L('puan','points')}, +${pay} <i class="coin"></i>`;
     $('next').textContent=L('Sıradaki müşteri','Next customer');giftRow()})();offerDouble(pay);
     if(YT){ytgame.engagement.sendScore({value:no}).catch(()=>{})}
   } else if(!adBusy){
@@ -472,7 +478,7 @@ if(YT){
   $('next').style.visibility='hidden';
   (async()=>{
     try{EN=!(await ytgame.system.getLanguage()).startsWith('tr')}catch(e){EN=true}
-    try{const d=JSON.parse(await ytgame.game.loadData()||'{}');money=d.money||0;no=d.no||0;stars=d.stars||0;own=d.own||own;shape=d.shape||shape;loaded=true}catch(e){ytgame.health.logError()}
+    try{const d=JSON.parse(await ytgame.game.loadData()||'{}');money=d.money||0;no=d.no||0;stars=d.stars||0;day=d.day||'';own=d.own||own;shape=d.shape||shape;loaded=true}catch(e){ytgame.health.logError()}
     stopDemo();start();applyLang();$('next').style.visibility='';
     ytgame.game.gameReady();
   })();

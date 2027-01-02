@@ -113,6 +113,10 @@ header{flex-wrap:wrap}
 #order{position:relative}#order.day{border-color:#ffad00;box-shadow:0 0 0 3px #ffe46b}
 .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:1px 9px;border-radius:99px;background:linear-gradient(#ffe46b,#ffbe1a);color:#17313a;font-size:12px;font-weight:900;white-space:nowrap}#order.day .who{margin-top:5px}
 @media(max-width:289px){#tools:not(.end){flex-wrap:nowrap}}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);row-gap:5px;width:100%;max-width:420px;margin:0 auto}
+.shelf span{height:103px;padding-bottom:13px;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(to top,#7d5429 3px,#b9854a 3px 13px,var(--card) 13px)}
+.shelf span:nth-child(4n+1){border-radius:10px 0 0 4px}.shelf span:nth-child(4n){border-radius:0 10px 4px 0}.shelf span:not(:nth-child(4n)){margin-right:-1px}
+#shop .shelf canvas{flex:none;height:84px;width:auto;touch-action:auto}.tip{max-width:420px;margin:10px auto 0;font-size:14px;font-weight:600;text-align:center}
 @media(min-width:341px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:1/1) and (max-height:620px){#side{flex-direction:row;align-items:flex-start;width:auto}#order{width:112px}}
 @media(min-width:341px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:1/1) and (max-height:440px){.want canvas{display:none}}
 .stars{font-size:20px;line-height:24px;letter-spacing:1px}.stars i{display:inline-block;font-style:normal;animation:star .35s ease-out both}.stars .no{filter:grayscale(1);opacity:.35}
@@ -153,13 +157,13 @@ let own=['kirmizi','mavi','sari','yesil','mor','⭐','⚡','🔥','🌊','🍀',
 const YT=!!(window.ytgame&&ytgame.IN_PLAYABLES_ENV);
 let EN=false,paused=false,sysAudio=true,loaded=!YT;
 const L=(tr,en)=>EN?en:tr;
-let money=0,no=0,stars=0,day='',special=false;const today=()=>new Date().toDateString();
-if(!YT)try{EN=localStorage.getItem('kl')=='en';money=+localStorage.getItem('km')||0;no=+localStorage.getItem('kn')||0;stars=+localStorage.getItem('kst')||0;day=localStorage.getItem('kd')||'';own=JSON.parse(localStorage.getItem('ko'))||own;shape=localStorage.getItem('ks')||shape}catch(e){}
+let money=0,no=0,stars=0,day='',shelf=[],made,special=false;const today=()=>new Date().toDateString();
+if(!YT)try{EN=localStorage.getItem('kl')=='en';money=+localStorage.getItem('km')||0;no=+localStorage.getItem('kn')||0;stars=+localStorage.getItem('kst')||0;day=localStorage.getItem('kd')||'';own=JSON.parse(localStorage.getItem('ko'))||own;shape=localStorage.getItem('ks')||shape;shelf=JSON.parse(localStorage.getItem('kr'))||[]}catch(e){}
 const S=2,layer=()=>{const l=document.createElement('canvas');l.width=300*S;l.height=520*S;return l};
 const paint=layer(),dirt=layer(),pg=paint.getContext('2d'),dg=dirt.getContext('2d',{willReadFrequently:true});
 c.width=300*S;c.height=520*S;for(const q of[g,pg,dg])q.scale(S,S);
 let deck,pts;
-function setShape(){deck=new Path2D(SHAPES[shape][1]);
+function setShape(){made=shape;deck=new Path2D(SHAPES[shape][1]);
 
 pts=[];for(let y=12;y<515;y+=8)for(let x=66;x<236;x+=8)if(g.isPointInPath(deck,x*S,y*S))pts.push([x,y]);
   wheels=[];for(const y of[112,408]){let x=0;while(x<150&&!g.isPointInPath(deck,x*S,y*S))x++;wheels.push([x-8,y],[308-x,y])}}
@@ -188,10 +192,11 @@ function score60(cols,d){const px=pg.getImageData(0,0,300*S,520*S).data;
   return pts.filter(([x,y])=>{const i=(y*S*300+x)*S*4,t=parseInt(COL[cols[region(x,y,cols.length,d)]][0].slice(1),16);
     return px[i+3]>200&&Math.abs(px[i]-(t>>16))<8&&Math.abs(px[i+1]-(t>>8&255))<8&&Math.abs(px[i+2]-(t&255))<8}).length/pts.length}
 function save(){if(!loaded)return;
-  if(YT){ytgame.game.saveData(JSON.stringify({money,no,own,shape,stars,day})).catch(()=>ytgame.health.logError());return}
-  try{localStorage.setItem('km',money);localStorage.setItem('kn',no);localStorage.setItem('kst',stars);localStorage.setItem('kd',day);localStorage.setItem('ko',JSON.stringify(own));localStorage.setItem('ks',shape)}catch(e){}}
+  if(YT){ytgame.game.saveData(JSON.stringify({money,no,own,shape,stars,day,shelf})).catch(()=>ytgame.health.logError());return}
+  try{localStorage.setItem('km',money);localStorage.setItem('kn',no);localStorage.setItem('kst',stars);localStorage.setItem('kd',day);localStorage.setItem('kr',JSON.stringify(shelf));localStorage.setItem('ko',JSON.stringify(own));localStorage.setItem('ks',shape)}catch(e){}}
 function start(){
   if(!SHAPES[shape])shape='klasik';if(!Array.isArray(own))own=[];
+  shelf=(Array.isArray(shelf)?shelf:[]).filter(b=>Array.isArray(b)&&SHAPES[b[0]]&&Array.isArray(b[1])&&b[1].length&&b[1].every(k=>COL[k])&&DIRS[b[2]]&&Array.isArray(b[3])&&b[3].every(Array.isArray)).slice(0,8);
   for(const k of['kirmizi','mavi','sari','yesil','mor','⭐','⚡','🔥','🌊','🍀','klasik'])if(!own.includes(k))own.push(k);
   phase=0;color=null;stickers=[];setShape();
   parts=1;dir='dik';
@@ -287,10 +292,19 @@ function card(){
   for(let i=0;i<n;i++)x.fillText(st,150,520*(i+1)/(n+1));
   $('order').querySelector('.want').prepend(m);
 }
+// shelf: the last 8 three-star boards, redrawn from shape, colors, direction and stickers
+function mini([sh,cols,d,st]){
+  const m=document.createElement('canvas'),x=m.getContext('2d'),p=new Path2D(SHAPES[sh][1]),old=[parts,dir];m.width=120;m.height=208;x.scale(.4,.4);
+  parts=cols.length;dir=d;x.save();x.clip(p);cols.forEach((k,i)=>{x.fillStyle=COL[k][0];x.fill(area(i))});x.restore();[parts,dir]=old;
+  x.lineWidth=9;x.strokeStyle='#17313a';x.stroke(p);x.font='48px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';
+  for(const [e,a,b] of st)x.fillText(e,a,b);return m}
 function shop(){
   stopDemo();const el=$('shop');el.innerHTML=`<h2>${L('Dükkân','Shop')}: ${money} <i class="coin"></i></h2>`;
   const add=(text,right,off,fn)=>{const b=document.createElement('button');b.innerHTML=`<span>${text}</span><span>${right}</span>`;b.disabled=off;b.onclick=fn;el.append(b)};
   if(YT&&done>=shopAt)add(L('🎬 Reklam izle, 40 jeton kazan','🎬 Watch an ad, get 40 coins'),'',false,shopAd);
+  el.insertAdjacentHTML('beforeend',`<h2>${L('Rafın','Your shelf')}</h2><div class="shelf"></div>`);
+  const sf=el.lastChild;for(let i=0;i<(shelf.length>4?8:4);i++){const s=document.createElement('span');if(shelf[i])s.append(mini(shelf[i]));sf.append(s)}
+  if(!shelf.length)el.insertAdjacentHTML('beforeend',`<p class="tip">${L('3 yıldız alan kaykayların burada durur.','Boards that earn 3 stars are kept here.')}</p>`);
   for(const [title,items] of GOODS){
     el.insertAdjacentHTML('beforeend',`<h2>${EN?{'Renkler':'Colors','Kaykay şekilleri':'Board shapes','Çıkartmalar':'Stickers'}[title]:title}</h2>`);
     for(const [k,price] of items){
@@ -333,7 +347,8 @@ $('next').onclick=async()=>{
     const [name,col,st,n,od]=order();
     const right=stickers.filter(s=>s.e===st).length, wrong=stickers.length-right;
     const score=Math.round(score60(col,od)*60+Math.max(0,40*(1-(Math.abs(n-right)+wrong)/n)));
-    const pay=Math.round(score/2)*(special?2:1),won=score>85?3:score>55?2:score>20?1:0;stars+=won;money+=pay;if(special)day=today();no++;done++;finish(score);
+    const pay=Math.round(score/2)*(special?2:1),won=score>85?3:score>55?2:score>20?1:0;stars+=won;money+=pay;if(special)day=today();
+    if(won>2)shelf=[[made,col,od,stickers.slice(0,12).map(s=>[s.e,Math.round(s.x),Math.round(s.y)])],...shelf].slice(0,8);no++;done++;finish(score);
     save();
     snap(1);phase=3;roll(score);$('money').innerHTML=money+' <i class="coin"></i>';$('tools').textContent='';
     (showResult=()=>{$('order').className='';$('step').textContent=L(`🛹 Skateboard Makeover (Seviye ${no})`,`🛹 Skateboard Makeover (Lv ${no})`);$('order').innerHTML=`${face(name,score>85?'mutlu':score>55?'orta':'uzgun')}<div class="stars">${[0,1,2].map(i=>`<i class="${i<won?'':'no'}" style="animation-delay:${.42+i*.18}s">⭐</i>`).join('')}</div>${name}: ${score>85?L('Harika olmuş!','Amazing!'):score>55?L('Güzel ama tam istediğim gibi değil.','Nice, but not quite what I wanted.'):L('Bunu istememiştim.','That’s not what I asked for.')} ${score}/100 ${L('puan','points')}, +${pay} <i class="coin"></i>`;
@@ -478,7 +493,7 @@ if(YT){
   $('next').style.visibility='hidden';
   (async()=>{
     try{EN=!(await ytgame.system.getLanguage()).startsWith('tr')}catch(e){EN=true}
-    try{const d=JSON.parse(await ytgame.game.loadData()||'{}');money=d.money||0;no=d.no||0;stars=d.stars||0;day=d.day||'';own=d.own||own;shape=d.shape||shape;loaded=true}catch(e){ytgame.health.logError()}
+    try{const d=JSON.parse(await ytgame.game.loadData()||'{}');money=d.money||0;no=d.no||0;stars=d.stars||0;day=d.day||'';shelf=d.shelf||[];own=d.own||own;shape=d.shape||shape;loaded=true}catch(e){ytgame.health.logError()}
     stopDemo();start();applyLang();$('next').style.visibility='';
     ytgame.game.gameReady();
   })();
